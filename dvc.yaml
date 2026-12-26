@@ -44,3 +44,4 @@ stages:
         cache: false
     outs:
     - confusion_matrix.png
+    - experiment_info.json
