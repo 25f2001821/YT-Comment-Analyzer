@@ -91,3 +91,6 @@ target/
 myenv/
 .venv/
 /confusion_matrix.png
+
+/lgbm_model.pkl
+/tfidf_vectorizer.pkl

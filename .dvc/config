@@ -1,4 +1,4 @@
 [core]
-    remote = localremote
-['remote "localremote"']
-    url = C:\temp\dvcstore
+    remote = myremote
+['remote "myremote"']
+    url = s3://ytcapstonebucket
