@@ -144,7 +144,7 @@ def main():
                 X_test[:5].toarray(), columns=vectorizer.get_feature_names_out()
             )
             signature = infer_signature(input_example, model.predict(X_test[:5]))
-            mlflow.sklearn.log_model(
+            model_info = mlflow.sklearn.log_model(
                 model,
                 name='lgbm_model',
                 signature=signature,
@@ -158,7 +158,11 @@ def main():
             mlflow.log_artifact(vectorizer_path)
 
             save_json(
-                {'run_id': run.info.run_id, 'model_path': 'lgbm_model'},
+                {
+                    'run_id': run.info.run_id,
+                    'model_uri': model_info.model_uri,
+                    'vectorizer_uri': mlflow.get_artifact_uri('tfidf_vectorizer.pkl'),
+                },
                 os.path.join(root_dir, 'experiment_info.json'),
             )
 
