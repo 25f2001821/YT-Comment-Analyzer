@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Creator Feedback",
+  "version": "1.0",
+  "description": "Turns a video's comments into feedback for the creator.",
+  "action": { "default_popup": "popup.html" },
+  "permissions": ["activeTab"],
+  "host_permissions": ["http://127.0.0.1:5000/*"]
+}

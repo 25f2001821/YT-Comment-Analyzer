@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Creator feedback</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Creator feedback</h1>
+    <button id="run" class="primary">Analyze video</button>
+  </header>
+  <p id="status" role="status">Open a YouTube video, then analyze it.</p>
+
+  <main id="report" hidden>
+    <nav>
+      <button data-tab="overview" class="active">Overview</button>
+      <button data-tab="comments">Comments</button>
+      <button data-tab="ai">AI report</button>
+    </nav>
+
+    <section id="overview">
+      <div class="score"><strong id="score"></strong><span>mood score out of 10</span></div>
+      <div id="split" class="split"></div>
+      <div id="legend" class="legend"></div>
+      <div id="stats" class="stats"></div>
+      <h2>Sentiment by comment month</h2>
+      <div id="trend"></div>
+      <h2>Common words</h2>
+      <div id="words" class="chips"></div>
+    </section>
+
+    <section id="comments" hidden>
+      <select id="filter" aria-label="Filter comments">
+        <option value="all">All, most liked first</option>
+        <option value="1">Positive</option>
+        <option value="0">Neutral</option>
+        <option value="-1">Negative</option>
+        <option value="questions">Questions with no replies</option>
+      </select>
+      <ul id="list"></ul>
+    </section>
+
+    <section id="ai" hidden>
+      <button id="generate" class="primary">Write AI report</button>
+      <div id="insights"></div>
+    </section>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
