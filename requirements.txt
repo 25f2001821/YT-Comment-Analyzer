@@ -1,4 +1,6 @@
 -e .
+
+# data and model
 pandas
 numpy
 scikit-learn
@@ -6,10 +8,17 @@ lightgbm
 nltk
 matplotlib
 seaborn
+pyyaml
+
+# MLOps
 mlflow
+skops
 dagshub
-dvc>=3.50
+dvc[s3]>=3.50
+
+# backend
+flask
+gunicorn
 python-dotenv
 google-api-python-client
-flask
 groq

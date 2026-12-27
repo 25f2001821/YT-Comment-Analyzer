@@ -42,15 +42,103 @@ async function post(path) {
   return data;
 }
 
+function drawPie() {
+  let start = 0;
+  const slices = [];
+  $('legend').replaceChildren();
+  $('pie').replaceChildren();
+  for (const [value, cls, label] of KINDS) {
+    const count = comments.filter((c) => c.sentiment === value).length;
+    const end = start + (count / comments.length) * 100;
+    slices.push(`var(--${cls}) ${start}% ${end}%`);
+    const row = add($('legend'), 'div');
+    add(row, 'i', undefined, cls);
+    add(row, 'span', `${label} ${Math.round(end - start)}% (${count})`);
+    if (end - start >= 4) {
+      // Label at the middle of the slice; 0% is at 12 o'clock.
+      const angle = ((start + end) / 2 / 100) * 2 * Math.PI;
+      const text = add($('pie'), 'span', `${Math.round(end - start)}%`);
+      text.style.left = `${50 + 32 * Math.sin(angle)}%`;
+      text.style.top = `${50 - 32 * Math.cos(angle)}%`;
+    }
+    start = end;
+  }
+  $('pie').style.background = `conic-gradient(${slices.join(', ')})`;
+}
+
+// Places each word on a spiral from the centre until it overlaps nothing.
+function drawCloud(words) {
+  const canvas = $('cloud');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!words.length) return;
+  const colors = ['#4c7ee8', '#1c8c5e', '#c9791a', '#9b5fc7', '#cc4438', '#178f9e'];
+  const max = words[0][1];
+  const min = words[words.length - 1][1];
+  const placed = [];
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  words.forEach(([word, count], i) => {
+    const size = 22 + 58 * Math.sqrt((count - min) / (max - min || 1));
+    ctx.font = `600 ${size}px "Segoe UI", sans-serif`;
+    const w = ctx.measureText(word).width + 8;
+    const h = size * 1.1;
+    for (let t = 0; t < 600; t += 1) {
+      const angle = t * 0.35;
+      const x = canvas.width / 2 + angle * 4 * Math.cos(angle) - w / 2;
+      const y = canvas.height / 2 + angle * 2.4 * Math.sin(angle) - h / 2;
+      const inside = x >= 0 && y >= 0 && x + w <= canvas.width && y + h <= canvas.height;
+      const free = placed.every((p) => x + w < p.x || x > p.x + p.w || y + h < p.y || y > p.y + p.h);
+      if (inside && free) {
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fillText(word, x + w / 2, y + h / 2);
+        placed.push({ x, y, w, h });
+        break;
+      }
+    }
+  });
+}
+
+function svg(parent, tag, attrs, text) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+  if (text !== undefined) el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+
+function drawTrend() {
+  $('trend').replaceChildren();
+  const oneMonth = new Set(comments.map((c) => c.date.slice(0, 7))).size === 1;
+  const period = (c) => (oneMonth ? c.date.slice(5) : c.date.slice(0, 7));
+  const keys = [...new Set(comments.map(period))].sort().slice(-8);
+  const chart = svg($('trend'), 'svg', { viewBox: '0 0 370 170', role: 'img', 'aria-label': 'Sentiment over time' });
+  const x = (i) => (keys.length === 1 ? 200 : 45 + (i * 300) / (keys.length - 1));
+  const y = (percent) => 140 - percent * 1.3;
+
+  for (const percent of [0, 25, 50, 75, 100]) {
+    svg(chart, 'line', { x1: 36, x2: 362, y1: y(percent), y2: y(percent), class: 'grid' });
+    svg(chart, 'text', { x: 30, y: y(percent) + 3, 'text-anchor': 'end' }, `${percent}%`);
+  }
+  keys.forEach((key, i) => svg(chart, 'text', { x: x(i), y: 158, 'text-anchor': 'middle' }, key));
+
+  for (const [value, cls, label] of KINDS) {
+    const points = keys.map((key, i) => {
+      const group = comments.filter((c) => period(c) === key);
+      const count = group.filter((c) => c.sentiment === value).length;
+      return { x: x(i), y: y((count / group.length) * 100), info: `${key} ${label}: ${count} of ${group.length}` };
+    });
+    svg(chart, 'polyline', { points: points.map((p) => `${p.x},${p.y}`).join(' '), class: `line ${cls}` });
+    for (const p of points) {
+      const dot = svg(chart, 'circle', { cx: p.x, cy: p.y, r: 3.5, class: `dot ${cls}` });
+      svg(dot, 'title', {}, p.info);
+    }
+  }
+}
+
 function showOverview(data) {
   $('score').textContent = data.score;
-  drawSplit($('split'), comments);
-
-  $('legend').replaceChildren();
-  for (const [value, , label] of KINDS) {
-    const count = comments.filter((c) => c.sentiment === value).length;
-    add($('legend'), 'span', `${label} ${Math.round((count / comments.length) * 100)}%`);
-  }
+  drawPie();
 
   $('stats').replaceChildren();
   for (const [label, number] of [['comments', data.total], ['commenters', data.commenters], ['words per comment', data.avg_words]]) {
@@ -59,18 +147,20 @@ function showOverview(data) {
     add(box, 'span', label);
   }
 
-  $('trend').replaceChildren();
-  const months = [...new Set(comments.map((c) => c.month))].sort().slice(-8);
-  for (const month of months) {
-    const inMonth = comments.filter((c) => c.month === month);
-    const row = add($('trend'), 'div', undefined, 'row');
-    add(row, 'small', month);
-    drawSplit(add(row, 'div', undefined, 'split'), inMonth);
-    add(row, 'small', inMonth.length);
+  $('highlights').replaceChildren();
+  const picks = [
+    ['Top praise', comments.find((c) => c.sentiment === 1)],
+    ['Top criticism', comments.find((c) => c.sentiment === -1)],
+    ['Top unanswered question', comments.find((c) => c.text.includes('?') && c.replies === 0)],
+  ];
+  for (const [title, c] of picks) {
+    if (!c) continue;
+    add($('highlights'), 'h2', title);
+    add($('highlights'), 'div', `${c.text.slice(0, 160)} (${c.likes} likes)`);
   }
 
-  $('words').replaceChildren();
-  for (const [word, count] of data.words) add($('words'), 'span', `${word} ${count}`);
+  drawTrend();
+  drawCloud(data.words);
 }
 
 function showComments() {
@@ -118,12 +208,16 @@ $('generate').addEventListener('click', async () => {
   try {
     const data = await post('/insights');
     box.replaceChildren();
-    const titles = { liked: 'What viewers liked', disliked: 'What to fix', questions: 'What they are asking', ideas: 'Video ideas', actions: 'Next steps' };
+    add(box, 'small', `Based on the ${data.read} most-liked detailed comments.`);
+    const titles = { actions: 'Do next', fix: 'What to fix', liked: 'What worked', requests: 'What viewers want', discussion: 'What they think about the topic' };
     for (const [key, title] of Object.entries(titles)) {
       add(box, 'h2', title);
       const list = add(box, 'ul');
-      const items = Array.isArray(data[key]) && data[key].length ? data[key] : ['Nothing clear in the comments.'];
-      items.forEach((text) => add(list, 'li', String(text)));
+      if (!data[key].length) add(list, 'li', 'Nothing clear in the comments.');
+      for (const item of data[key]) {
+        const row = add(list, 'li', item.point);
+        add(add(row, 'div'), 'small', `${item.count} cited, e.g. "${item.quote}"`);
+      }
     }
   } catch (error) {
     box.replaceChildren();

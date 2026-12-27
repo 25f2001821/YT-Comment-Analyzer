@@ -21,13 +21,16 @@
 
     <section id="overview">
       <div class="score"><strong id="score"></strong><span>mood score out of 10</span></div>
-      <div id="split" class="split"></div>
-      <div id="legend" class="legend"></div>
+      <div class="pie-row">
+        <div id="pie" role="img" aria-label="Sentiment pie chart"></div>
+        <div id="legend"></div>
+      </div>
       <div id="stats" class="stats"></div>
-      <h2>Sentiment by comment month</h2>
+      <div id="highlights"></div>
+      <h2>Sentiment over time</h2>
       <div id="trend"></div>
-      <h2>Common words</h2>
-      <div id="words" class="chips"></div>
+      <h2>Word cloud</h2>
+      <canvas id="cloud" width="744" height="440"></canvas>
     </section>
 
     <section id="comments" hidden>
