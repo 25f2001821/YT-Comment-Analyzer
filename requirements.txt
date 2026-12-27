@@ -11,3 +11,5 @@ dagshub
 dvc>=3.50
 python-dotenv
 google-api-python-client
+flask
+groq
