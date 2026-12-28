@@ -42,7 +42,8 @@ jobs:
       - name: Promote model
         if: github.event_name == 'push'
         run: python scripts/promote_model.py
-            - name: Configure AWS for ECR
+
+      - name: Configure AWS for ECR
         if: github.event_name == 'push'
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -61,4 +62,4 @@ jobs:
           IMAGE: ${{ steps.ecr.outputs.registry }}/yt-comment-analyzer
         run: |
           docker build -t $IMAGE:latest -t $IMAGE:${{ github.sha }} .
-          docker push --all-tags $IMAGE  
+          docker push --all-tags $IMAGE
