@@ -1,4 +1,4 @@
-const API = 'http://127.0.0.1:5000';
+const API = 'http://16.178.195.97';
 const $ = (id) => document.getElementById(id);
 const KINDS = [[1, 'pos', 'Positive'], [0, 'neu', 'Neutral'], [-1, 'neg', 'Negative']];
 let videoId = null;
