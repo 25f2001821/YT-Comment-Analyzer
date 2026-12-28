@@ -21,6 +21,7 @@ from src.data.data_preprocessing import preprocess_comment  # noqa: E402
 
 load_dotenv(os.path.join(ROOT, '.env'))
 
+
 # Create the Flask app before attaching Flask-Limiter to it.
 app = Flask(__name__)
 limiter = Limiter(
@@ -93,9 +94,19 @@ FILLER = {
     'please', 'the', 'aur', 'nahi', 'make',
 }
 
+
 @app.get('/')
 def home():
     return render_template('index.html')
+
+
+@app.get("/health")
+def health():
+    return jsonify({
+        "status": "healthy",
+        "service": "YT Comment Analyzer"
+    }), 200
+
 
 @app.post('/analyze')
 @limiter.limit('10 per minute')
