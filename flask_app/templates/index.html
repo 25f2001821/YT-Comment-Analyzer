@@ -1,0 +1,678 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="YT Comment Analyzer — AI-powered YouTube audience sentiment analysis and creator feedback.">
+<title>YT Comment Analyzer | Understand Your Audience</title>
+
+<style>
+:root {
+    --bg:#0b0d12;
+    --panel:#151922;
+    --panel2:#1c2230;
+    --border:#292f3b;
+    --text:#f5f6fa;
+    --muted:#9ba4b5;
+    --blue:#4e83f5;
+    --green:#15966c;
+    --red:#d84b45;
+    --neutral:#9ba5b3;
+}
+
+* {box-sizing:border-box;margin:0;padding:0}
+html {scroll-behavior:smooth}
+body {
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,Arial,sans-serif;
+    line-height:1.6;
+}
+a {text-decoration:none;color:inherit}
+.container {width:min(1160px,91%);margin:auto}
+
+nav {
+    height:76px;
+    position:sticky;
+    top:0;
+    z-index:10;
+    background:#0b0d12ed;
+    backdrop-filter:blur(15px);
+    border-bottom:1px solid var(--border);
+}
+.nav {
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+.logo {font-size:19px;font-weight:800}
+.logo span {color:#6191ff}
+.navlinks {display:flex;gap:27px;color:var(--muted);font-size:14px}
+.navlinks a:hover {color:white}
+.btn {
+    display:inline-block;
+    background:var(--blue);
+    color:white;
+    border-radius:8px;
+    padding:11px 20px;
+    font-size:14px;
+    font-weight:700;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:.2s;
+}
+.btn:hover {filter:brightness(1.15);transform:translateY(-2px)}
+.btn-outline {background:transparent;border-color:#3a4354}
+
+.hero {padding:90px 0 65px;text-align:center}
+.tag {
+    display:inline-block;
+    border:1px solid #344b7d;
+    background:#182641;
+    color:#a8c1ff;
+    border-radius:30px;
+    padding:6px 14px;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+h1 {
+    max-width:900px;
+    margin:25px auto 18px;
+    font-size:clamp(40px,6vw,70px);
+    line-height:1.09;
+    letter-spacing:-2.5px;
+}
+.gradient {
+    background:linear-gradient(90deg,#6096ff,#a68aff);
+    color:transparent;
+    background-clip:text;
+}
+.hero-desc {
+    color:var(--muted);
+    max-width:690px;
+    margin:0 auto;
+    font-size:17px;
+}
+.hero-actions {
+    display:flex;
+    justify-content:center;
+    gap:13px;
+    margin:28px 0 12px;
+    flex-wrap:wrap;
+}
+.small-note {color:#737f91;font-size:12px}
+
+/* EXTENSION PREVIEW */
+.preview-wrap {
+    margin:65px auto 0;
+    max-width:1050px;
+    padding:1px;
+    background:linear-gradient(130deg,#395b9d,#7255b0,#263650);
+    border-radius:17px;
+}
+.browser {
+    background:#11151d;
+    border-radius:16px;
+    overflow:hidden;
+}
+.browser-bar {
+    height:43px;
+    background:#20242d;
+    border-bottom:1px solid #343a46;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:0 15px;
+}
+.dot {width:9px;height:9px;border-radius:50%;background:#626a78}
+.address {
+    background:#11151d;
+    color:#a2aabc;
+    border-radius:5px;
+    padding:4px 14px;
+    margin-left:14px;
+    font-size:11px;
+    width:65%;
+    text-align:left;
+}
+.mock-content {
+    min-height:610px;
+    display:grid;
+    grid-template-columns:1fr 390px;
+    gap:18px;
+    padding:24px;
+    align-items:start;
+    background:#101319;
+}
+.video-mock {
+    height:340px;
+    background:#050608;
+    border-radius:9px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#414c60;
+    font-size:60px;
+    position:relative;
+}
+.video-mock small {
+    position:absolute;
+    bottom:15px;
+    left:17px;
+    font-size:12px;
+    color:#b4bdcb;
+}
+.video-title {font-size:17px;font-weight:700;margin:15px 0 5px}
+.video-sub {font-size:12px;color:var(--muted)}
+.extension {
+    background:#171b24;
+    border:1px solid #343a47;
+    border-radius:9px;
+    padding:16px;
+    text-align:left;
+    box-shadow:0 10px 40px #0006;
+}
+.ext-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+    gap:8px;
+}
+.ext-header strong {font-size:16px}
+.analyze-btn {
+    background:var(--blue);
+    color:white;
+    border:0;
+    border-radius:6px;
+    padding:9px 12px;
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+}
+.skipped {color:#a5afbd;font-size:11px;margin-bottom:18px}
+.tabs {
+    display:flex;
+    gap:17px;
+    border-bottom:1px solid #343b47;
+    margin-bottom:17px;
+}
+.tab {
+    background:none;
+    color:#c4cbd6;
+    border:0;
+    padding:7px 0 10px;
+    font-size:12px;
+    cursor:pointer;
+}
+.tab.active {
+    color:white;
+    border-bottom:2px solid #6596ff;
+}
+.tab-content {display:none}
+.tab-content.active {display:block}
+
+.score-line {display:flex;align-items:baseline;gap:9px}
+.score {font-size:40px;font-weight:800}
+.score-label {font-size:11px;color:#a6afbd}
+.chart-area {
+    display:flex;
+    align-items:center;
+    justify-content:space-around;
+    gap:12px;
+    padding:12px 0 18px;
+}
+.pie {
+    width:116px;
+    height:116px;
+    border-radius:50%;
+    background:conic-gradient(#19966b 0 67%,#9da7b4 67% 94%,#d84b45 94% 100%);
+    position:relative;
+    flex-shrink:0;
+}
+.pie:after {
+    content:"";
+    position:absolute;
+    inset:0;
+    margin:auto;
+    width:0;
+}
+.legend {font-size:11px;line-height:2.2;color:#d5dbe5}
+.legend span {display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}
+.green {background:#19966b}
+.gray {background:#9da7b4}
+.red {background:#d84b45}
+.stats {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    padding:14px 0;
+    border-top:1px solid #343b47;
+    border-bottom:1px solid #343b47;
+    gap:8px;
+}
+.stat strong {font-size:20px;display:block}
+.stat small {font-size:10px;color:#9ba5b3}
+.feedback {padding:12px 0;border-bottom:1px solid #303744}
+.feedback h4 {font-size:12px;margin-bottom:6px}
+.feedback p {font-size:11px;color:#d1d6df}
+.chart-mock {
+    width:100%;
+    height:150px;
+    border-bottom:1px solid #343b47;
+    margin:12px 0;
+}
+.word-cloud {
+    min-height:165px;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:center;
+    gap:8px 13px;
+    padding:12px;
+}
+.word-cloud span:nth-child(3n) {color:#6c9cff;font-size:22px}
+.word-cloud span:nth-child(3n+1) {color:#c17b37;font-size:17px}
+.word-cloud span:nth-child(3n+2) {color:#20a48a;font-size:19px}
+.comment-filter {
+    width:100%;
+    background:#202632;
+    border:1px solid #3c4655;
+    padding:10px;
+    color:white;
+    border-radius:5px;
+    margin-bottom:12px;
+}
+.comment {
+    padding:13px;
+    border-left:3px solid #18976c;
+    background:#202530;
+    margin-bottom:10px;
+    font-size:11px;
+}
+.comment.neutral {border-color:#9da7b4}
+.comment.negative {border-color:#d84b45}
+.comment small {display:block;color:#a1adbd;margin-top:7px}
+.report-section {margin-bottom:17px}
+.report-section h4 {font-size:14px;margin-bottom:7px}
+.report-section li {font-size:11px;color:#d2d8e2;margin:7px 0 7px 17px}
+.report-section small {color:#9ca8b8;font-size:10px}
+
+/* GENERAL SECTIONS */
+section {padding:85px 0}
+.section-head {text-align:center;margin-bottom:43px}
+.section-head h2 {font-size:clamp(28px,4vw,43px);letter-spacing:-1px}
+.section-head p {color:var(--muted);max-width:650px;margin:10px auto}
+.grid {display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.card {
+    background:var(--panel);
+    border:1px solid var(--border);
+    padding:25px;
+    border-radius:12px;
+}
+.card:hover {border-color:#4a6598;transform:translateY(-3px);transition:.2s}
+.icon {
+    width:43px;height:43px;
+    display:grid;place-items:center;
+    background:#202e4a;
+    border-radius:10px;
+    margin-bottom:17px;
+    font-size:21px;
+}
+.card h3 {font-size:17px;margin-bottom:9px}
+.card p {font-size:14px;color:var(--muted)}
+.dark-section {background:#10141d}
+.split {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:45px;
+    align-items:center;
+}
+.split h2 {font-size:37px;line-height:1.2}
+.split p {color:var(--muted);margin-top:15px}
+.points {list-style:none;margin-top:22px}
+.points li {margin:12px 0;color:#c0c8d4;font-size:14px}
+.points li:before {content:"✓";color:#36c99a;font-weight:bold;margin-right:12px}
+.steps {display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.step-num {font-size:12px;color:#719cff;font-weight:800;margin-bottom:10px}
+.step {background:var(--panel);border:1px solid var(--border);padding:23px;border-radius:12px}
+.step h3 {font-size:16px;margin-bottom:8px}
+.step p {font-size:13px;color:var(--muted)}
+.step code {color:#9ebaff}
+.tech {
+    display:flex;flex-wrap:wrap;justify-content:center;gap:11px
+}
+.tech span {
+    border:1px solid var(--border);
+    background:var(--panel);
+    border-radius:30px;
+    padding:9px 16px;
+    font-size:13px;
+    color:#cbd3e0;
+}
+.cta {
+    text-align:center;
+    padding:65px 25px;
+    background:linear-gradient(130deg,#172744,#25203c);
+    border:1px solid #34466d;
+    border-radius:17px;
+}
+.cta h2 {font-size:36px;margin:15px 0}
+.cta p {color:#b6c1d2;max-width:600px;margin:0 auto 24px}
+footer {padding:30px 0;border-top:1px solid var(--border);color:#8791a2;font-size:13px}
+.footer {display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+
+@media(max-width:850px) {
+    .navlinks {display:none}
+    .mock-content {grid-template-columns:1fr}
+    .extension {max-width:440px;width:100%;margin:auto}
+    .grid {grid-template-columns:repeat(2,1fr)}
+    .steps {grid-template-columns:repeat(2,1fr)}
+    .split {grid-template-columns:1fr}
+}
+@media(max-width:560px) {
+    .hero {padding-top:65px}
+    .grid,.steps {grid-template-columns:1fr}
+    .mock-content {padding:10px}
+    .video-mock {height:210px}
+    .extension {padding:12px}
+    .address {width:75%}
+    h1 {letter-spacing:-1.5px}
+    .score {font-size:34px}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+<div class="container nav">
+    <a class="logo" href="#">▶ YT <span>Comment Analyzer</span></a>
+    <div class="navlinks">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#guide">Installation</a>
+        <a href="#technology">Technology</a>
+    </div>
+    <a class="btn" href="https://github.com/25f2001821/YT-Comment-Analyzer" target="_blank">Get Extension ↗</a>
+</div>
+</nav>
+
+<header class="hero container">
+    <span class="tag">AI-POWERED YOUTUBE CREATOR TOOL</span>
+    <h1>Understand your audience.<br><span class="gradient">Create better content.</span></h1>
+    <p class="hero-desc">
+        Thousands of YouTube comments contain valuable feedback.
+        Stop reading them one by one. Analyze sentiment, discover what
+        viewers love and turn their feedback into actionable insights.
+    </p>
+    <div class="hero-actions">
+        <a href="#guide" class="btn">Get Started →</a>
+        <a href="#features" class="btn btn-outline">Explore Features</a>
+    </div>
+    <p class="small-note">Chrome Extension · Machine Learning · Generative AI</p>
+
+    <!-- RECREATED EXTENSION UI -->
+    <div class="preview-wrap">
+    <div class="browser">
+        <div class="browser-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <div class="address">youtube.com/watch?v=example</div>
+        </div>
+
+        <div class="mock-content">
+            <div>
+                <div class="video-mock">▶<small>Example YouTube video</small></div>
+                <div class="video-title">AI, Machine Learning, Deep Learning and Generative AI Explained</div>
+                <div class="video-sub">YouTube video · Audience feedback analysis</div>
+            </div>
+
+            <div class="extension">
+                <div class="ext-header">
+                    <strong>Creator feedback</strong>
+                    <button class="analyze-btn">Analyze video</button>
+                </div>
+                <div class="skipped">0 comments skipped as unreadable by the model.</div>
+
+                <div class="tabs">
+                    <button class="tab active" data-tab="overview">Overview</button>
+                    <button class="tab" data-tab="comments">Comments</button>
+                    <button class="tab" data-tab="report">AI report</button>
+                </div>
+
+                <!-- OVERVIEW -->
+                <div class="tab-content active" id="overview">
+                    <div class="score-line">
+                        <span class="score">8.1</span>
+                        <span class="score-label">mood score out of 10</span>
+                    </div>
+
+                    <div class="chart-area">
+                        <div class="pie"></div>
+                        <div class="legend">
+                            <div><span class="green"></span>Positive 67% (337)</div>
+                            <div><span class="gray"></span>Neutral 27% (136)</div>
+                            <div><span class="red"></span>Negative 5% (27)</div>
+                        </div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat"><strong>500</strong><small>comments</small></div>
+                        <div class="stat"><strong>489</strong><small>commenters</small></div>
+                        <div class="stat"><strong>13.3</strong><small>words per comment</small></div>
+                    </div>
+
+                    <div class="feedback">
+                        <h4>Top praise</h4>
+                        <p>Forget the AI, how is he able to write on a glass wall backwards?</p>
+                    </div>
+                    <div class="feedback">
+                        <h4>Top criticism</h4>
+                        <p>07:30 horrible example. Cope harder.</p>
+                    </div>
+                    <div class="feedback">
+                        <h4>Top unanswered question</h4>
+                        <p>Any notice how he is writing backward for us to see the word in the correct form?</p>
+                    </div>
+                </div>
+
+                <!-- COMMENTS -->
+                <div class="tab-content" id="comments">
+                    <select class="comment-filter">
+                        <option>All, most liked first</option>
+                        <option>Positive</option>
+                        <option>Neutral</option>
+                        <option>Negative</option>
+                        <option>Questions with no replies</option>
+                    </select>
+                    <div class="comment">
+                        This is one of the best explanations of AI I have seen. Thank you!
+                        <small>1320 likes · 23 replies · Positive</small>
+                    </div>
+                    <div class="comment neutral">
+                        Back when I was an undergrad, riding my dinosaur to class.
+                        <small>1239 likes · 15 replies · Neutral</small>
+                    </div>
+                    <div class="comment">
+                        Some people are just born to teach. Many thanks for this explanation.
+                        <small>554 likes · 5 replies · Positive</small>
+                    </div>
+                    <div class="comment negative">
+                        The example at 07:30 was confusing.
+                        <small>6 likes · 0 replies · Negative</small>
+                    </div>
+                </div>
+
+                <!-- AI REPORT -->
+                <div class="tab-content" id="report">
+                    <button class="analyze-btn" style="padding:10px 14px;margin-bottom:10px">Write AI report</button>
+                    <div class="skipped">Based on the most-liked detailed comments.</div>
+                    <div class="report-section">
+                        <h4>Do next</h4>
+                        <ul><li>Clarify the AI layer hierarchy in future educational videos.</li></ul>
+                    </div>
+                    <div class="report-section">
+                        <h4>What to fix</h4>
+                        <ul>
+                            <li>Clarify the demonstration at 07:30.</li>
+                            <li>Provide deeper coverage of AI layer hierarchy.</li>
+                            <li>Explain the mirrored-writing technique.</li>
+                        </ul>
+                    </div>
+                    <div class="report-section">
+                        <h4>What worked</h4>
+                        <ul>
+                            <li>Clear, concise explanations.</li>
+                            <li>Effective analogies helped viewers understand complex concepts.</li>
+                        </ul>
+                    </div>
+                    <div class="report-section">
+                        <h4>Viewer requests</h4>
+                        <ul><li>More practical demonstrations and examples.</li></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</header>
+
+<section class="dark-section">
+<div class="container split">
+    <div>
+        <span class="tag">THE PROBLEM</span>
+        <h2 style="margin-top:20px">Your audience is talking. Are you listening?</h2>
+        <p>Creators can receive hundreds or thousands of comments on a single video. Reading every comment manually takes time and makes it difficult to spot recurring feedback.</p>
+        <ul class="points">
+            <li>Important feedback gets buried in long comment sections.</li>
+            <li>Understanding positive and negative sentiment is difficult.</li>
+            <li>Repeated questions and viewer requests are easy to miss.</li>
+            <li>Creators need to convert feedback into better content decisions.</li>
+        </ul>
+    </div>
+    <div class="card">
+        <div class="icon">💡</div>
+        <h3>The solution: YT Comment Analyzer</h3>
+        <p>One Chrome extension that turns YouTube comments into an organized audience feedback report using machine learning and generative AI.</p>
+        <ul class="points">
+            <li>Analyze audience mood.</li>
+            <li>Explore comments by sentiment.</li>
+            <li>Discover praise and criticism.</li>
+            <li>Generate AI-powered recommendations.</li>
+        </ul>
+    </div>
+</div>
+</section>
+
+<section id="features">
+<div class="container">
+    <div class="section-head">
+        <span class="tag">FEATURES</span>
+        <h2 style="margin-top:17px">Everything your audience feedback needs</h2>
+        <p>A closer look at the tools inside the extension.</p>
+    </div>
+    <div class="grid">
+        <div class="card"><div class="icon">📊</div><h3>Sentiment Overview</h3><p>Understand the audience mood with positive, neutral and negative sentiment distribution and a mood score.</p></div>
+        <div class="card"><div class="icon">💬</div><h3>Comment Explorer</h3><p>Explore comments sorted by likes and filter them by sentiment or unanswered questions.</p></div>
+        <div class="card"><div class="icon">🤖</div><h3>AI Creator Report</h3><p>Generate structured feedback about what worked, what needs improvement and what viewers want next.</p></div>
+        <div class="card"><div class="icon">📈</div><h3>Sentiment Trends</h3><p>See how audience sentiment changes over the dates of the comments.</p></div>
+        <div class="card"><div class="icon">☁️</div><h3>Word Cloud</h3><p>Discover frequently used words and topics that appear in audience feedback.</p></div>
+        <div class="card"><div class="icon">🎯</div><h3>Actionable Feedback</h3><p>Turn criticism and repeated requests into practical ideas for your next video.</p></div>
+    </div>
+</div>
+</section>
+
+<section class="dark-section" id="how">
+<div class="container">
+    <div class="section-head">
+        <span class="tag">HOW IT WORKS</span>
+        <h2 style="margin-top:17px">From comments to creator insights</h2>
+        <p>Four steps behind the analysis process.</p>
+    </div>
+    <div class="grid">
+        <div class="card"><div class="icon">▶️</div><h3>01. Open a YouTube video</h3><p>Visit a video and launch the YT Comment Analyzer Chrome extension.</p></div>
+        <div class="card"><div class="icon">📥</div><h3>02. Fetch comments</h3><p>The Flask backend retrieves available top-level comments using the YouTube Data API.</p></div>
+        <div class="card"><div class="icon">🧠</div><h3>03. ML sentiment analysis</h3><p>Preprocessing, TF-IDF and a trained LightGBM model classify audience comments.</p></div>
+        <div class="card"><div class="icon">✨</div><h3>04. Generate AI insights</h3><p>Groq-powered generative AI organizes detailed feedback into a creator report.</p></div>
+    </div>
+</div>
+</section>
+
+<section id="guide">
+<div class="container">
+    <div class="section-head">
+        <span class="tag">GETTING STARTED</span>
+        <h2 style="margin-top:17px">Install the extension in minutes</h2>
+        <p>Currently available through GitHub as an unpacked Chrome extension.</p>
+    </div>
+    <div class="steps">
+        <div class="step"><div class="step-num">STEP 01</div><h3>Download the project</h3><p>Visit the GitHub repository and download the ZIP. Extract it to a folder on your computer.</p><br><a class="btn" href="https://github.com/25f2001821/YT-Comment-Analyzer" target="_blank">Open GitHub ↗</a></div>
+        <div class="step"><div class="step-num">STEP 02</div><h3>Open Chrome extensions</h3><p>Enter <code>chrome://extensions</code> in Chrome's address bar and enable Developer mode.</p></div>
+        <div class="step"><div class="step-num">STEP 03</div><h3>Load unpacked</h3><p>Click Load unpacked and select the extracted extension folder containing manifest.json.</p></div>
+        <div class="step"><div class="step-num">STEP 04</div><h3>Open YouTube</h3><p>Visit a YouTube video with accessible comments. Pin the extension if needed.</p></div>
+        <div class="step"><div class="step-num">STEP 05</div><h3>Analyze the video</h3><p>Open the extension panel and click Analyze video. Wait for the analysis to complete.</p></div>
+        <div class="step"><div class="step-num">STEP 06</div><h3>Explore the report</h3><p>Review Overview, filter Comments and generate the AI report to discover actionable insights.</p></div>
+    </div>
+    <div class="card" style="margin-top:20px">
+        <h3>Before you start</h3>
+        <ul class="points">
+            <li>An active internet connection is required.</li>
+            <li>The hosted backend must be available.</li>
+            <li>The selected video must have accessible comments.</li>
+            <li>The analyzer currently processes up to 500 top-level comments per request.</li>
+            <li>AI reports depend on the configured Groq API service and its available quota.</li>
+        </ul>
+    </div>
+</div>
+</section>
+
+<section class="dark-section" id="technology">
+<div class="container">
+    <div class="section-head">
+        <span class="tag">TECHNOLOGY STACK</span>
+        <h2 style="margin-top:17px">Built with machine learning and MLOps</h2>
+        <p>An end-to-end project connecting a Chrome extension, ML inference, generative AI and cloud infrastructure.</p>
+    </div>
+    <div class="tech">
+        <span>Python</span><span>Flask</span><span>LightGBM</span>
+        <span>TF-IDF</span><span>Groq API</span><span>YouTube Data API</span>
+        <span>DVC</span><span>MLflow</span><span>Docker</span>
+        <span>AWS S3</span><span>AWS ECR</span><span>AWS EC2</span>
+        <span>GitHub Actions</span><span>JavaScript</span><span>Chrome Extensions</span>
+    </div>
+</div>
+</section>
+
+<section>
+<div class="container">
+    <div class="cta">
+        <span class="tag">START ANALYZING</span>
+        <h2>Make every comment count.</h2>
+        <p>Understand what your audience loves, identify what needs improvement and make your next video better.</p>
+        <a class="btn" href="https://github.com/25f2001821/YT-Comment-Analyzer" target="_blank">Get YT Comment Analyzer →</a>
+    </div>
+</div>
+</section>
+
+<footer>
+<div class="container footer">
+    <span>© 2026 YT Comment Analyzer</span>
+    <a href="https://github.com/25f2001821/YT-Comment-Analyzer" target="_blank">GitHub Repository ↗</a>
+</div>
+</footer>
+
+<script>
+document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.tab).classList.add("active");
+    });
+});
+</script>
+
+</body>
+</html>

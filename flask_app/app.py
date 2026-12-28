@@ -11,6 +11,7 @@ from flask_limiter.util import get_remote_address
 from googleapiclient.discovery import build
 from groq import Groq
 from werkzeug.exceptions import HTTPException
+from flask import Flask, jsonify, request, render_template
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, ROOT)
@@ -92,6 +93,9 @@ FILLER = {
     'please', 'the', 'aur', 'nahi', 'make',
 }
 
+@app.get('/')
+def home():
+    return render_template('index.html')
 
 @app.post('/analyze')
 @limiter.limit('10 per minute')
