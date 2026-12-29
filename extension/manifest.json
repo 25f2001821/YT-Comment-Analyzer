@@ -5,5 +5,5 @@
   "description": "Turns a video's comments into feedback for the creator.",
   "action": { "default_popup": "popup.html" },
   "permissions": ["activeTab"],
-  "host_permissions": ["http://16.178.195.97/*"]
+  "host_permissions": ["http://3.107.157.83/*"]
 }
